@@ -1,0 +1,747 @@
+{
+  "$schema": "https://calm.finos.org/release/1.0/meta/calm.json",
+  "unique-id": "northwind-customer-onboarding",
+  "name": "Customer Onboarding Web Application",
+  "description": "Fictitious test architecture for the ARB AI Agent (Northwind Bank). Version 0.9.",
+  "metadata": {
+    "version": "0.9",
+    "date": "2026-12-03",
+    "solution-id": "CUST-ONB",
+    "author": "A. Sample"
+  },
+  "nodes": [
+    {
+      "unique-id": "applicant",
+      "node-type": "actor",
+      "name": "Applicant",
+      "description": "Member of the public applying for a personal current account",
+      "metadata": {
+        "owner": "Retail Digital",
+        "role": "APPLICANT"
+      }
+    },
+    {
+      "unique-id": "onboarding-officer",
+      "node-type": "actor",
+      "name": "Onboarding Officer",
+      "description": "Back-office staff working referred cases",
+      "metadata": {
+        "owner": "Retail Digital",
+        "role": "ONB_OFFICER"
+      }
+    },
+    {
+      "unique-id": "compliance-analyst",
+      "node-type": "actor",
+      "name": "Compliance Analyst",
+      "description": "Reviews AML / PEP / sanctions hits",
+      "metadata": {
+        "owner": "Financial Crime Ops",
+        "role": "COMPLIANCE_ANALYST"
+      }
+    },
+    {
+      "unique-id": "onboarding-supervisor",
+      "node-type": "actor",
+      "name": "Onboarding Supervisor",
+      "description": "Approves high-risk cases, reassigns work",
+      "metadata": {
+        "owner": "Retail Digital",
+        "role": "ONB_SUPERVISOR"
+      }
+    },
+    {
+      "unique-id": "platform-admin",
+      "node-type": "actor",
+      "name": "Platform Admin",
+      "description": "IT support; manages users, roles, rules and configuration",
+      "metadata": {
+        "owner": "Platform team",
+        "role": "PLATFORM_ADMIN"
+      }
+    },
+    {
+      "unique-id": "auditor",
+      "node-type": "actor",
+      "name": "Auditor",
+      "description": "Internal Audit, read-only access",
+      "metadata": {
+        "owner": "Internal Audit",
+        "role": "AUDITOR"
+      }
+    },
+    {
+      "unique-id": "cust-onb-system",
+      "node-type": "system",
+      "name": "Customer Onboarding Web Application",
+      "description": "Digital account opening for UK retail customers",
+      "metadata": {
+        "owner": "Retail Digital",
+        "exposure": "external",
+        "lifecycle": "design",
+        "region": "eu-west-2"
+      }
+    },
+    {
+      "unique-id": "customer-web-app",
+      "node-type": "webclient",
+      "name": "Customer Web App",
+      "description": "React SPA on S3 + CloudFront + WAF",
+      "metadata": {
+        "owner": "Retail Digital"
+      }
+    },
+    {
+      "unique-id": "backoffice-portal",
+      "node-type": "webclient",
+      "name": "Back-office Portal",
+      "description": "React SPA on S3 + CloudFront",
+      "metadata": {
+        "owner": "Retail Digital"
+      }
+    },
+    {
+      "unique-id": "keycloak",
+      "node-type": "service",
+      "name": "Keycloak",
+      "description": "Identity provider; realms customer and staff; shared client onb-svc",
+      "metadata": {
+        "owner": "Platform team",
+        "mfa_staff": "phase-2",
+        "mfa_customer": "sms-otp"
+      }
+    },
+    {
+      "unique-id": "kong-gateway",
+      "node-type": "service",
+      "name": "Kong API Gateway",
+      "description": "JWT validation, rate limiting, routing, outbound routes",
+      "metadata": {
+        "owner": "Platform team"
+      }
+    },
+    {
+      "unique-id": "onboarding-orchestrator",
+      "node-type": "service",
+      "name": "Onboarding Orchestrator",
+      "description": "Application lifecycle and workflow",
+      "metadata": {
+        "owner": "Retail Digital"
+      }
+    },
+    {
+      "unique-id": "customer-profile-service",
+      "node-type": "service",
+      "name": "Customer Profile Service",
+      "description": "Applicant personal details",
+      "metadata": {
+        "owner": "Retail Digital"
+      }
+    },
+    {
+      "unique-id": "document-service",
+      "node-type": "service",
+      "name": "Document Service",
+      "description": "ID document and selfie storage; IDV calls",
+      "metadata": {
+        "owner": "Retail Digital"
+      }
+    },
+    {
+      "unique-id": "decision-service",
+      "node-type": "service",
+      "name": "Decision Service",
+      "description": "KYC/AML and credit rules (Drools); calls credit bureau",
+      "metadata": {
+        "owner": "Financial Crime Ops"
+      }
+    },
+    {
+      "unique-id": "notification-service",
+      "node-type": "service",
+      "name": "Notification Service",
+      "description": "Email and SMS notifications",
+      "metadata": {
+        "owner": "Retail Digital"
+      }
+    },
+    {
+      "unique-id": "onboarding-db",
+      "node-type": "database",
+      "name": "Onboarding DB",
+      "description": "Amazon RDS PostgreSQL 16, single-AZ",
+      "metadata": {
+        "owner": "Platform team",
+        "deployment": "single-az",
+        "db_user": "onb_app"
+      }
+    },
+    {
+      "unique-id": "document-store",
+      "node-type": "database",
+      "name": "Document Store",
+      "description": "Amazon S3, SSE-S3",
+      "metadata": {
+        "owner": "Platform team"
+      }
+    },
+    {
+      "unique-id": "notification-queue",
+      "node-type": "service",
+      "name": "Notification Queue",
+      "description": "Amazon SQS standard queue"
+    },
+    {
+      "unique-id": "verifynow-idv",
+      "node-type": "system",
+      "name": "VerifyNow IDV",
+      "description": "SaaS identity document and liveness verification",
+      "metadata": {
+        "owner": "Vendor: VerifyNow"
+      }
+    },
+    {
+      "unique-id": "crediscore-bureau",
+      "node-type": "system",
+      "name": "CrediScore Credit Bureau",
+      "description": "External credit bureau, public endpoint",
+      "metadata": {
+        "owner": "Vendor: CrediScore"
+      }
+    },
+    {
+      "unique-id": "notifly",
+      "node-type": "system",
+      "name": "Notifly",
+      "description": "SaaS email and SMS provider",
+      "metadata": {
+        "owner": "Vendor: Notifly"
+      }
+    },
+    {
+      "unique-id": "core-banking",
+      "node-type": "system",
+      "name": "Core Banking System",
+      "description": "On-premises core banking, openAccount API",
+      "metadata": {
+        "owner": "Core Banking team"
+      }
+    },
+    {
+      "unique-id": "marketing-crm",
+      "node-type": "system",
+      "name": "Marketing CRM",
+      "description": "Bank marketing CRM, receives new-customer leads",
+      "metadata": {
+        "owner": "Retail Marketing"
+      }
+    },
+    {
+      "unique-id": "dr-account",
+      "node-type": "network",
+      "name": "AWS us-east-1 DR account",
+      "description": "Disaster recovery copies of RDS snapshots and S3 objects",
+      "metadata": {
+        "owner": "Platform team",
+        "region": "us-east-1"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "applicant-uses-web-app",
+      "description": "Applicant applies online",
+      "relationship-type": {
+        "interacts": {
+          "actor": "applicant",
+          "nodes": [
+            "customer-web-app"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "staff-use-portal",
+      "description": "Officer works cases",
+      "relationship-type": {
+        "interacts": {
+          "actor": "onboarding-officer",
+          "nodes": [
+            "backoffice-portal"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "analyst-uses-portal",
+      "description": "Analyst clears AML hits",
+      "relationship-type": {
+        "interacts": {
+          "actor": "compliance-analyst",
+          "nodes": [
+            "backoffice-portal"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "supervisor-uses-portal",
+      "description": "Supervisor approves high-risk cases",
+      "relationship-type": {
+        "interacts": {
+          "actor": "onboarding-supervisor",
+          "nodes": [
+            "backoffice-portal"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "admin-uses-portal",
+      "description": "Admin manages users, roles and rules",
+      "relationship-type": {
+        "interacts": {
+          "actor": "platform-admin",
+          "nodes": [
+            "backoffice-portal"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "auditor-uses-portal",
+      "description": "Auditor samples cases (read-only)",
+      "relationship-type": {
+        "interacts": {
+          "actor": "auditor",
+          "nodes": [
+            "backoffice-portal"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "web-app-to-keycloak",
+      "description": "Customer login (OIDC)",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "customer-web-app"
+          },
+          "destination": {
+            "node": "keycloak"
+          }
+        }
+      },
+      "protocol": "HTTPS"
+    },
+    {
+      "unique-id": "portal-to-keycloak",
+      "description": "Staff login (OIDC), password only, AD federation",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "backoffice-portal"
+          },
+          "destination": {
+            "node": "keycloak"
+          }
+        }
+      },
+      "protocol": "HTTPS"
+    },
+    {
+      "unique-id": "web-app-to-kong",
+      "description": "Application API I1",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "customer-web-app"
+          },
+          "destination": {
+            "node": "kong-gateway"
+          }
+        }
+      },
+      "protocol": "HTTPS",
+      "metadata": {
+        "data_classification": "confidential"
+      }
+    },
+    {
+      "unique-id": "portal-to-kong",
+      "description": "Case work API I2",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "backoffice-portal"
+          },
+          "destination": {
+            "node": "kong-gateway"
+          }
+        }
+      },
+      "protocol": "HTTPS",
+      "metadata": {
+        "data_classification": "confidential"
+      }
+    },
+    {
+      "unique-id": "kong-to-orchestrator",
+      "description": "Route /applications, /cases",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "kong-gateway"
+          },
+          "destination": {
+            "node": "onboarding-orchestrator"
+          }
+        }
+      },
+      "protocol": "HTTP"
+    },
+    {
+      "unique-id": "kong-to-document",
+      "description": "Route /applications/{id}/documents",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "kong-gateway"
+          },
+          "destination": {
+            "node": "document-service"
+          }
+        }
+      },
+      "protocol": "HTTP"
+    },
+    {
+      "unique-id": "orchestrator-to-profile",
+      "description": "Read/write applicant profile",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "onboarding-orchestrator"
+          },
+          "destination": {
+            "node": "customer-profile-service"
+          }
+        }
+      },
+      "protocol": "HTTP"
+    },
+    {
+      "unique-id": "orchestrator-to-decision",
+      "description": "Run eligibility, KYC/AML and credit rules",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "onboarding-orchestrator"
+          },
+          "destination": {
+            "node": "decision-service"
+          }
+        }
+      },
+      "protocol": "HTTP"
+    },
+    {
+      "unique-id": "orchestrator-to-db",
+      "description": "Applications, cases, audit events",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "onboarding-orchestrator"
+          },
+          "destination": {
+            "node": "onboarding-db"
+          }
+        }
+      },
+      "protocol": "JDBC",
+      "metadata": {
+        "db_user": "onb_app"
+      }
+    },
+    {
+      "unique-id": "profile-to-db",
+      "description": "Applicant profiles",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "customer-profile-service"
+          },
+          "destination": {
+            "node": "onboarding-db"
+          }
+        }
+      },
+      "protocol": "JDBC",
+      "metadata": {
+        "db_user": "onb_app"
+      }
+    },
+    {
+      "unique-id": "decision-to-db",
+      "description": "Decision records",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "decision-service"
+          },
+          "destination": {
+            "node": "onboarding-db"
+          }
+        }
+      },
+      "protocol": "JDBC",
+      "metadata": {
+        "db_user": "onb_app"
+      }
+    },
+    {
+      "unique-id": "document-to-s3",
+      "description": "Store ID images and selfies",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "document-service"
+          },
+          "destination": {
+            "node": "document-store"
+          }
+        }
+      },
+      "protocol": "HTTPS"
+    },
+    {
+      "unique-id": "document-to-verifynow",
+      "description": "Integration I3: document and liveness check via Kong outbound",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "document-service"
+          },
+          "destination": {
+            "node": "verifynow-idv"
+          }
+        }
+      },
+      "protocol": "HTTPS",
+      "metadata": {
+        "via_gateway": true,
+        "data_classification": "TBD"
+      }
+    },
+    {
+      "unique-id": "decision-to-crediscore",
+      "description": "Integration I4: credit score, direct call through NAT with API key",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "decision-service"
+          },
+          "destination": {
+            "node": "crediscore-bureau"
+          }
+        }
+      },
+      "protocol": "HTTPS",
+      "metadata": {
+        "via_gateway": false,
+        "auth": "api-key",
+        "data_classification": "TBD"
+      }
+    },
+    {
+      "unique-id": "orchestrator-to-core-banking",
+      "description": "Integration I5: openAccount over Direct Connect, retried up to 3 times on timeout",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "onboarding-orchestrator"
+          },
+          "destination": {
+            "node": "core-banking"
+          }
+        }
+      },
+      "protocol": "HTTP",
+      "metadata": {
+        "via_gateway": false,
+        "port": 8080
+      }
+    },
+    {
+      "unique-id": "orchestrator-to-queue",
+      "description": "ACCOUNT_OPENED and status events",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "onboarding-orchestrator"
+          },
+          "destination": {
+            "node": "notification-queue"
+          }
+        }
+      },
+      "protocol": "HTTPS"
+    },
+    {
+      "unique-id": "queue-to-notification",
+      "description": "Integration I6: consume notification events",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "notification-queue"
+          },
+          "destination": {
+            "node": "notification-service"
+          }
+        }
+      },
+      "protocol": "HTTPS",
+      "metadata": {
+        "dead_letter_queue": false
+      }
+    },
+    {
+      "unique-id": "notification-to-notifly",
+      "description": "Integration I7: send email and SMS via Kong outbound",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "notification-service"
+          },
+          "destination": {
+            "node": "notifly"
+          }
+        }
+      },
+      "protocol": "HTTPS",
+      "metadata": {
+        "via_gateway": true
+      }
+    },
+    {
+      "unique-id": "orchestrator-to-marketing-crm",
+      "description": "Nightly export of new customer contact details and product for cross-sell campaigns",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "onboarding-orchestrator"
+          },
+          "destination": {
+            "node": "marketing-crm"
+          }
+        }
+      },
+      "metadata": {
+        "schedule": "nightly"
+      }
+    },
+    {
+      "unique-id": "db-to-dr",
+      "description": "Nightly RDS snapshot copy",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "onboarding-db"
+          },
+          "destination": {
+            "node": "dr-account"
+          }
+        }
+      },
+      "protocol": "HTTPS"
+    },
+    {
+      "unique-id": "s3-to-dr",
+      "description": "S3 cross-region replication",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "document-store"
+          },
+          "destination": {
+            "node": "dr-account"
+          }
+        }
+      },
+      "protocol": "HTTPS"
+    },
+    {
+      "unique-id": "system-composition",
+      "description": "Components of the onboarding solution",
+      "relationship-type": {
+        "composed-of": {
+          "container": "cust-onb-system",
+          "nodes": [
+            "customer-web-app",
+            "backoffice-portal",
+            "keycloak",
+            "kong-gateway",
+            "onboarding-orchestrator",
+            "customer-profile-service",
+            "document-service",
+            "decision-service",
+            "notification-service",
+            "onboarding-db",
+            "document-store",
+            "notification-queue"
+          ]
+        }
+      }
+    }
+  ],
+  "flows": [
+    {
+      "unique-id": "flow-apply-and-open-account",
+      "name": "Apply, verify identity and open account",
+      "description": "Happy path F1",
+      "transitions": [
+        {
+          "relationship-unique-id": "web-app-to-kong",
+          "sequence-number": 1,
+          "description": "Applicant submits application and documents"
+        },
+        {
+          "relationship-unique-id": "kong-to-document",
+          "sequence-number": 2,
+          "description": "Documents routed to Document Service"
+        },
+        {
+          "relationship-unique-id": "document-to-verifynow",
+          "sequence-number": 3,
+          "description": "Identity verified by IDV provider"
+        },
+        {
+          "relationship-unique-id": "orchestrator-to-decision",
+          "sequence-number": 4,
+          "description": "Rules evaluated"
+        },
+        {
+          "relationship-unique-id": "decision-to-crediscore",
+          "sequence-number": 5,
+          "description": "Credit score obtained"
+        },
+        {
+          "relationship-unique-id": "orchestrator-to-core-banking",
+          "sequence-number": 6,
+          "description": "Account opened"
+        },
+        {
+          "relationship-unique-id": "orchestrator-to-queue",
+          "sequence-number": 7,
+          "description": "Welcome notification queued"
+        },
+        {
+          "relationship-unique-id": "notification-to-notifly",
+          "sequence-number": 8,
+          "description": "Welcome email and SMS sent"
+        }
+      ]
+    }
+  ]
+}

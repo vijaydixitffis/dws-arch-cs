@@ -84,3 +84,73 @@ Attachments: `architecture-review-taxonomy.md`, `ea-principles.md`, `ea-standard
 - Analysed the KB: 70 EA principles, 38 integration principles, 40 standards, 149 patterns, and an 8-area ARB review taxonomy. The files share a consistent structure (ID headings, "Items to Verify" checklists, ARB weight table), so they will be loaded as-is with no reformatting. Copied them to `kb/`.
 - Updated `docs/PLAN.md` to v0.2: decisions table, Gemini as the LLM behind a provider port (key in git-ignored `.env`, mock provider kept), KB-to-table mapping, ARB weight to severity mapping, intake form sections derived from the taxonomy, and a starter set of 16 YAML rules derived from Critical and High KB items. Admin has no UI in MVP1.
 - Asked for plan approval to start Phase 0.
+
+---
+
+## Entry 4 · 2026-12-03 13:40 · Prompt (FFIS-Founder)
+
+> Yes
+
+## Entry 4 · Response (Claude) · summary
+
+Plan v0.2 approved. Connected the repo `vijaydixitffis/dws-arch-cs` (saved to the project), committed the plan, activity log and KB to `main`, and started the build on branch `mvp1-build`.
+
+---
+
+## Entry 5 · 2026-12-03 13:40 · Prompt (FFIS-Founder)
+
+> Commit the plans and activity as you develop
+
+## Entry 5 · Response (Claude) · summary
+
+Plan, activity log and code are committed and pushed at each milestone.
+
+---
+
+## Entry 6 · 2026-12-03 13:44 · Prompt (FFIS-Founder)
+
+> SA should be able to submit/upload as many solution artefacts or as few documents/diagrams. The intake wizard should work with it
+
+## Entry 6 · Response (Claude) · summary
+
+Built the intake as a 9-step wizard. Only the solution name is required. The artefact step accepts zero or more files (MD, PDF, SVG, PNG/JPG, CALM JSON) by drag-and-drop. All structured sections are optional, because facts can also be extracted from the artefacts by the AI agent, and anything mandatory that is still missing comes back as INSUFFICIENT_INFO with a precise request to the SA.
+
+---
+
+## Entry 7 · 2026-12-03 13:56 · Prompt (FFIS-Founder)
+
+> In order to get to mvp1 for demo reduce the test coverage for now and they will be dealt as open issues just after mvp1
+
+## Entry 7 · Response (Claude) · summary
+
+Reduced testing to a backend smoke test and an end-to-end run through the UI and Docker Compose. Deferred tests will be logged as GitHub issues.
+
+---
+
+## Entry 8 · 2026-12-03 14:00 · Prompt (FFIS-Founder)
+
+> Ensure AI review is capable of issueing findings, issues, actions and ADRs as a result of review. You can use one table to keep the scope simple with result type column
+
+## Entry 8 · Response (Claude) · summary
+
+Added `result_type` (FINDING, ISSUE, ACTION, ADR) to the single `ai_finding` table with a `detail` JSON column for type-specific fields: issue impact; action owner, priority and due days; ADR alternatives, consequences and status. The Gemini prompt now asks for issues, actions and proposed ADRs, the mock reviewer derives them from rule outcomes, the UI shows them under filter chips (the EA can accept or reject ADRs), and the dossier lists each type in its own table.
+
+---
+
+## Entry 9 · 2026-12-03 14:04 · Prompt (FFIS-Founder)
+
+> Prioratize the phase 8 sample submission than tests. Descope phase 9 for run guide. Try doing later pahses in parallel threads
+
+## Entry 9 · Response (Claude) · summary
+
+The sample submission run is now the priority. The run guide is cut to a short README quick start. The technical design write-up was handed to a parallel thread, which only adds files under `docs/`.
+
+---
+
+## Entry 10 · 2026-12-03 14:05 · Prompt (FFIS-Founder)
+
+> Commit the sample solution and other md files
+
+## Entry 10 · Response (Claude) · summary
+
+Committed `samples/customer-onboarding/` (architecture MD, SVG diagram, CALM 1.0 JSON), the updated plan and this log. The sample's answer key was left out so that it stays hidden from the agent; it can be added on request.

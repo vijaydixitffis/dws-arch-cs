@@ -131,7 +131,7 @@ public class SubmissionService {
                 SELECT s.id, s.ref, s.title, s.state, s.current_revision, s.escalated, s.escalation_reason, s.created_at, s.updated_at,
                        u.full_name AS submitted_by,
                        (SELECT recommendation FROM assessment_run r WHERE r.submission_id = s.id ORDER BY r.id DESC LIMIT 1) AS recommendation
-                FROM submission s JOIN app_user u ON u.id = s.sa_user_id """ + where + " ORDER BY s.updated_at DESC")
+                FROM submission s JOIN app_user u ON u.id = s.sa_user_id """ + " " + where + " ORDER BY s.updated_at DESC")
                 .query().listOfRows();
     }
 

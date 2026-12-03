@@ -1,6 +1,6 @@
 # ARB AI Agent: MVP1 Solution Architecture and Delivery Plan
 
-Status: **DRAFT for approval** · Version 0.2 · 2026-12-03 (updated with your answers and KB files)
+Status: **APPROVED, in build** · Version 0.3 · 2026-12-03 (v0.2 approved; v0.3 adds later change requests, see section 0b)
 Author: Claude (acting as Enterprise / Solution Architect) for FFIS-Founder
 Source brief: `ArchCaseSt-VPD.pdf` (Architecture Case Study) plus the requester's prompt in `activity.md`
 
@@ -22,6 +22,15 @@ Source brief: `ArchCaseSt-VPD.pdf` (Architecture Case Study) plus the requester'
 | 10 | activity.md | Your prompts verbatim, AI responses summarised |
 
 ---
+
+## 0b. Change requests after approval (v0.3)
+
+| Date | Change | Effect |
+|---|---|---|
+| 13:44 | SA can upload any number of artefacts, including none | Intake is a 9-step wizard; only the solution name is mandatory; missing mandatory facts are requested back from the SA |
+| 13:56 | Reduce test coverage for MVP1 | Smoke test + end-to-end demo run; remaining tests tracked as GitHub issues |
+| 14:00 | AI review issues findings, issues, actions and ADRs | Single `ai_finding` table with `result_type` (FINDING, ISSUE, ACTION, ADR) and a `detail` JSON column; EA accepts or rejects proposed ADRs |
+| 14:04 | Prioritise the sample submission; run guide descoped; parallelise | Sample `samples/customer-onboarding`; README quick start only; technical design written in a parallel thread |
 
 ## 1. Purpose and scope
 
