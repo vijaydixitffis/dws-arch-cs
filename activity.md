@@ -168,3 +168,23 @@ Committed `samples/customer-onboarding/` (architecture MD, SVG diagram, CALM 1.0
 ## Entries 11-12 · Response (Claude) · summary
 
 Launched MVP1 on the user's Mac using Remote Control: cloned branch `mvp1-build` into `work-root/dws-cs/dws-arch-cs`, created `.env` from the example, and ran `docker compose up -d --build`. The API health check is UP, the KB loaded 297 entries and the ruleset 17 rules, and the UI is at http://localhost:3000. The AI provider is the mock until a Gemini key is added. A local PostgreSQL was already using port 5432, so the app's database host port now defaults to 5433 (`DB_HOST_PORT`). Deferred tests are logged as GitHub issues #1 to #5.
+
+---
+
+## Entry 13 · 2026-12-03 14:20 · Prompt (FFIS-Founder)
+
+> Give me link to .env file to update gemini api key
+
+## Entry 13 · Response (Claude) · summary
+
+Gave the path `/Users/vijaykumardixit/work-root/dws-cs/dws-arch-cs/.env`, how to set `GEMINI_API_KEY`, and `docker compose up -d api` to apply it. `.env` is git-ignored.
+
+---
+
+## Entry 14 · 2026-12-03 17:34 · Prompt (FFIS-Founder)
+
+> Commit all the work and push to main branch
+
+## Entry 14 · Response (Claude) · summary
+
+Fast-forwarded `main` to the MVP1 build branch (code, governance rules, KB, sample submission, plan, technical design, activity log). `.env` and the sample answer key are not in the repository.
