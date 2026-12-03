@@ -154,3 +154,17 @@ The sample submission run is now the priority. The run guide is cut to a short R
 ## Entry 10 · Response (Claude) · summary
 
 Committed `samples/customer-onboarding/` (architecture MD, SVG diagram, CALM 1.0 JSON), the updated plan and this log. The sample's answer key was left out so that it stays hidden from the agent; it can be added on request.
+
+---
+
+## Entry 11 · 2026-12-03 14:06 · Prompt (FFIS-Founder)
+
+> Once the development is done launch the app in local docker for me test it first hand
+
+## Entry 12 · 2026-12-03 14:11 · Prompt (FFIS-Founder)
+
+> I gave /Users/vijaykumardixit/work-root as folder to work but create a dws-cs folder there
+
+## Entries 11-12 · Response (Claude) · summary
+
+Launched MVP1 on the user's Mac using Remote Control: cloned branch `mvp1-build` into `work-root/dws-cs/dws-arch-cs`, created `.env` from the example, and ran `docker compose up -d --build`. The API health check is UP, the KB loaded 297 entries and the ruleset 17 rules, and the UI is at http://localhost:3000. The AI provider is the mock until a Gemini key is added. A local PostgreSQL was already using port 5432, so the app's database host port now defaults to 5433 (`DB_HOST_PORT`). Deferred tests are logged as GitHub issues #1 to #5.
