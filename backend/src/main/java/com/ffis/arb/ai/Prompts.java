@@ -65,11 +65,25 @@ public final class Prompts {
                                "rationale": "<why, referring to evidence>", "recommendation": "<action for the SA>",
                                "citations": [{"file": "<file>", "location": "<page/section/diagram element>", "quote": "<short quote>"}],
                                "confidence": <0..1>}],
+                 "issues": [{"kbRef": "<principle/standard id or null>", "title": "<problem or risk>", "reviewArea": "<area>",
+                             "severity": "BLOCKING|MAJOR|MINOR|ADVISORY", "rationale": "<what is wrong, with evidence>",
+                             "impact": "<consequence if not fixed>", "recommendation": "<how to resolve>",
+                             "citations": [...], "confidence": <0..1>}],
+                 "actions": [{"kbRef": "<id or null>", "title": "<imperative action>", "owner": "SA|EA|PRODUCT_OWNER|SECURITY|PLATFORM",
+                              "priority": "HIGH|MEDIUM|LOW", "dueInDays": <int>, "rationale": "<why>",
+                              "doneWhen": "<acceptance criterion>"}],
+                 "adrs": [{"kbRef": "<id or null>", "title": "ADR: <decision title>", "context": "<forces and problem>",
+                           "decision": "<proposed decision>", "alternatives": ["<option considered>"],
+                           "consequences": "<positive and negative consequences>"}],
                  "patternsIdentified": [{"kbRef": "<pattern id>", "name": "<pattern>", "fit": "<appropriate or not, why>"}],
                  "notes": "<limitations of this review, e.g. unreadable diagram>"}
                 Rules: include a finding for EVERY Critical principle; include High principles where there is evidence or a gap;
                 at most 25 findings; every CONCERN must cite evidence or state what is missing; NOT_ADDRESSED means the
                 documents are silent. Use only kbRef ids from the lists.
+                Also derive: ISSUES (concrete problems or risks, at most 10), ACTIONS (specific follow-ups that would close
+                gaps or rule failures, at most 10, each with an owner and due date), and ADRS (significant architecture
+                decisions the submission makes or must make, proposed as Architecture Decision Records, at most 5).
+                ADRs are proposals for EA acceptance, not decisions.
 
                 PRINCIPLES (id | title | ARB weight, checklist):
                 """ + principleList + "\n\nSTANDARDS (reference only): " + standardList

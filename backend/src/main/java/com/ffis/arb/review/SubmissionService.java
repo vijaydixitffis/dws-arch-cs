@@ -192,10 +192,11 @@ public class SubmissionService {
             out.put("currentRecommendation", sum.recommendation());
             out.put("missingInformation", sum.mandatoryInsufficient());
             out.put("escalations", sum.escalations());
-            out.put("findings", db.sql("SELECT id, kb_ref, title, review_area, assessment, severity, rationale, recommendation, citations::text AS citations, confidence, ea_verdict, ea_note FROM ai_finding WHERE run_id = ? ORDER BY CASE severity WHEN 'BLOCKING' THEN 0 WHEN 'MAJOR' THEN 1 WHEN 'MINOR' THEN 2 ELSE 3 END, CASE assessment WHEN 'CONCERN' THEN 0 WHEN 'NOT_ADDRESSED' THEN 1 ELSE 2 END, id")
+            out.put("findings", db.sql("SELECT id, result_type, kb_ref, title, review_area, assessment, severity, rationale, recommendation, detail::text AS detail, citations::text AS citations, confidence, ea_verdict, ea_note FROM ai_finding WHERE run_id = ? ORDER BY CASE result_type WHEN 'FINDING' THEN 0 WHEN 'ISSUE' THEN 1 WHEN 'ACTION' THEN 2 ELSE 3 END, CASE severity WHEN 'BLOCKING' THEN 0 WHEN 'MAJOR' THEN 1 WHEN 'MINOR' THEN 2 ELSE 3 END, CASE coalesce(assessment,'') WHEN 'CONCERN' THEN 0 WHEN 'NOT_ADDRESSED' THEN 1 ELSE 2 END, id")
                     .param(runId.get()).query().listOfRows().stream().map(f -> {
                         Map<String, Object> m = new LinkedHashMap<>(f);
                         try { m.put("citations", json.readTree((String) f.get("citations"))); } catch (Exception e) { m.put("citations", List.of()); }
+                        try { m.put("detail", json.readTree((String) f.get("detail"))); } catch (Exception e) { m.put("detail", Map.of()); }
                         return m;
                     }).toList());
         }
@@ -276,8 +277,11 @@ public class SubmissionService {
         requireEa(u);
         if (!Set.of("AGREE", "DISAGREE").contains(v.verdict())) throw ApiException.badRequest("verdict must be AGREE or DISAGREE");
         long runId = latestRunId(id).orElseThrow(() -> ApiException.notFound("Assessment"));
-        int n = db.sql("UPDATE ai_finding SET ea_verdict = ?, ea_note = ? WHERE id = ? AND run_id = ?")
-                .params(v.verdict(), v.note(), findingId, runId).update();
+        int n = db.sql("""
+                UPDATE ai_finding SET ea_verdict = ?, ea_note = ?,
+                       detail = CASE WHEN result_type = 'ADR' THEN jsonb_set(detail, '{status}', to_jsonb(CAST(? AS text))) ELSE detail END
+                WHERE id = ? AND run_id = ?""")
+                .params(v.verdict(), v.note(), v.verdict().equals("AGREE") ? "ACCEPTED" : "REJECTED", findingId, runId).update();
         if (n == 0) throw ApiException.notFound("Finding");
         evidence.append(id, "AI_FINDING_REVIEWED", u.actor(), Map.of("findingId", findingId, "verdict", v.verdict(), "note", Objects.toString(v.note(), "")));
     }
@@ -345,7 +349,7 @@ public class SubmissionService {
     public Map<String, Object> stats() {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("submissionsByState", db.sql("SELECT state, count(*) AS n FROM submission GROUP BY state ORDER BY state").query().listOfRows());
-        m.put("aiVerdicts", db.sql("SELECT coalesce(ea_verdict,'NOT_REVIEWED') AS verdict, count(*) AS n FROM ai_finding GROUP BY 1").query().listOfRows());
+        m.put("aiVerdicts", db.sql("SELECT result_type, coalesce(ea_verdict,'NOT_REVIEWED') AS verdict, count(*) AS n FROM ai_finding GROUP BY 1, 2 ORDER BY 1, 2").query().listOfRows());
         m.put("ruleOutcomes", db.sql("SELECT rule_id, outcome, count(*) AS n FROM rule_result GROUP BY rule_id, outcome ORDER BY rule_id, outcome").query().listOfRows());
         m.put("decisionsVsRecommendation", db.sql("""
                 SELECT d.outcome AS ea_decision, r.recommendation AS agent_recommendation, count(*) AS n

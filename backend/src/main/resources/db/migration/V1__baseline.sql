@@ -135,18 +135,21 @@ CREATE TABLE rule_result (
 );
 
 CREATE TABLE ai_finding (
+  -- One table for every AI review result; result_type distinguishes them
   id          BIGSERIAL PRIMARY KEY,
   run_id      BIGINT NOT NULL REFERENCES assessment_run(id),
+  result_type TEXT NOT NULL DEFAULT 'FINDING' CHECK (result_type IN ('FINDING','ISSUE','ACTION','ADR')),
   kb_ref      TEXT,
   title       TEXT NOT NULL,
   review_area TEXT,
-  assessment  TEXT NOT NULL,            -- ALIGNED | CONCERN | NOT_ADDRESSED
+  assessment  TEXT,                     -- FINDING: ALIGNED | CONCERN | NOT_ADDRESSED
   severity    TEXT NOT NULL,
-  rationale   TEXT,
-  recommendation TEXT,
+  rationale   TEXT,                     -- FINDING/ISSUE: why · ACTION: what and why · ADR: context
+  recommendation TEXT,                  -- FINDING/ISSUE: fix · ACTION: done-when · ADR: decision
+  detail      JSONB NOT NULL DEFAULT '{}', -- ISSUE: impact · ACTION: owner, priority, dueInDays · ADR: alternatives, consequences, status
   citations   JSONB NOT NULL DEFAULT '[]',
   confidence  NUMERIC(4,3),
-  ea_verdict  TEXT,                     -- AGREE | DISAGREE
+  ea_verdict  TEXT,                     -- AGREE | DISAGREE (ADR: AGREE = accepted)
   ea_note     TEXT
 );
 

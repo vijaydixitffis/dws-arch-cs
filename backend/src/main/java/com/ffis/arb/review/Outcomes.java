@@ -55,7 +55,7 @@ public class Outcomes {
                 escalations.add(r.get("rule_id") + " " + effective + " -> " + r.get("escalate_to"));
             }
         }
-        long criticalConcerns = db.sql("SELECT count(*) FROM ai_finding WHERE run_id = ? AND assessment = 'CONCERN' AND severity = 'BLOCKING'")
+        long criticalConcerns = db.sql("SELECT count(*) FROM ai_finding WHERE run_id = ? AND ((result_type = 'FINDING' AND assessment = 'CONCERN') OR result_type = 'ISSUE') AND severity = 'BLOCKING'")
                 .param(runId).query(Long.class).single();
         String rec;
         if (blockingFail) rec = NOT_READY;

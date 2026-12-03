@@ -143,23 +143,10 @@ public class ReviewOrchestrator {
                 assessed = model.assess(input, factSummary, ruleSummaries);
                 summary = assessed.path("summary").asText(null);
                 Map<String, KbEntry> byId = kb.byId();
-                for (JsonNode f : assessed.path("findings")) {
-                    String ref = f.path("kbRef").asText(null);
-                    KbEntry entry = ref == null ? null : byId.get(ref);
-                    String assessment = f.path("assessment").asText("NOT_ADDRESSED").toUpperCase();
-                    if (!Set.of("ALIGNED", "CONCERN", "NOT_ADDRESSED").contains(assessment)) assessment = "CONCERN";
-                    double conf = Math.max(0, Math.min(1, f.path("confidence").asDouble(0.5)));
-                    String severity = entry == null ? "ADVISORY" : KbEntry.severityForWeight(entry.weight());
-                    db.sql("""
-                            INSERT INTO ai_finding(run_id, kb_ref, title, review_area, assessment, severity, rationale, recommendation, citations, confidence)
-                            VALUES (?,?,?,?,?,?,?,?,CAST(? AS jsonb),?)""")
-                            .params(runId, entry == null ? null : ref, f.path("title").asText(entry == null ? "Finding" : entry.title()),
-                                    f.path("reviewArea").asText(null), assessment, severity, f.path("rationale").asText(null),
-                                    f.path("recommendation").asText(null), json.writeValueAsString(f.path("citations").isArray() ? f.path("citations") : json.createArrayNode()),
-                                    conf).update();
-                    aiFindingsLog.add(Map.of("kbRef", String.valueOf(ref), "assessment", assessment, "confidence", conf,
-                            "kbVerified", entry != null));
-                }
+                for (JsonNode f : assessed.path("findings")) aiFindingsLog.add(persistResult(runId, "FINDING", f, byId));
+                for (JsonNode f : assessed.path("issues")) aiFindingsLog.add(persistResult(runId, "ISSUE", f, byId));
+                for (JsonNode f : assessed.path("actions")) aiFindingsLog.add(persistResult(runId, "ACTION", f, byId));
+                for (JsonNode f : assessed.path("adrs")) aiFindingsLog.add(persistResult(runId, "ADR", f, byId));
             } catch (Exception e) {
                 log.error("AI assessment failed", e);
                 aiErrors.add("Conformance review failed: " + e.getMessage());
@@ -193,6 +180,60 @@ public class ReviewOrchestrator {
             setState(submissionId, States.REVIEW_FAILED);
             evidence.append(submissionId, "TOLLGATE_FAILED", SYSTEM, Map.of("error", String.valueOf(e.getMessage())));
         }
+    }
+
+    private static final Set<String> SEVERITIES = Set.of("BLOCKING", "MAJOR", "MINOR", "ADVISORY");
+
+    /** Persists one AI review result (FINDING, ISSUE, ACTION or ADR) after schema and KB-reference validation. */
+    private Map<String, Object> persistResult(long runId, String type, JsonNode f, Map<String, KbEntry> byId) throws Exception {
+        String ref = f.hasNonNull("kbRef") ? f.get("kbRef").asText() : null;
+        KbEntry entry = ref == null ? null : byId.get(ref);
+        double conf = Math.max(0, Math.min(1, f.path("confidence").asDouble(type.equals("FINDING") ? 0.5 : 0.6)));
+        String weightSeverity = entry == null ? "ADVISORY" : KbEntry.severityForWeight(entry.weight());
+        String assessment = null, severity, rationale = f.path("rationale").asText(null), recommendation = f.path("recommendation").asText(null);
+        Map<String, Object> detail = new LinkedHashMap<>();
+        switch (type) {
+            case "FINDING" -> {
+                assessment = f.path("assessment").asText("NOT_ADDRESSED").toUpperCase();
+                if (!Set.of("ALIGNED", "CONCERN", "NOT_ADDRESSED").contains(assessment)) assessment = "CONCERN";
+                severity = weightSeverity;
+            }
+            case "ISSUE" -> {
+                String sv = f.path("severity").asText("").toUpperCase();
+                severity = SEVERITIES.contains(sv) ? sv : weightSeverity;
+                detail.put("impact", f.path("impact").asText(""));
+            }
+            case "ACTION" -> {
+                String pr = f.path("priority").asText("MEDIUM").toUpperCase();
+                severity = switch (pr) { case "HIGH" -> "MAJOR"; case "LOW" -> "ADVISORY"; default -> "MINOR"; };
+                recommendation = f.path("doneWhen").asText(recommendation);
+                detail.put("owner", f.path("owner").asText("SA"));
+                detail.put("priority", pr);
+                detail.put("dueInDays", f.path("dueInDays").asInt(30));
+            }
+            default -> { // ADR
+                severity = "ADVISORY";
+                rationale = f.path("context").asText(rationale);
+                recommendation = f.path("decision").asText(recommendation);
+                detail.put("alternatives", json.convertValue(f.path("alternatives").isArray() ? f.path("alternatives") : json.createArrayNode(), List.class));
+                detail.put("consequences", f.path("consequences").asText(""));
+                detail.put("status", "PROPOSED");
+            }
+        }
+        String title = f.path("title").asText(entry == null ? type : entry.title());
+        db.sql("""
+                INSERT INTO ai_finding(run_id, result_type, kb_ref, title, review_area, assessment, severity, rationale, recommendation,
+                                       detail, citations, confidence)
+                VALUES (?,?,?,?,?,?,?,?,?,CAST(? AS jsonb),CAST(? AS jsonb),?)""")
+                .params(runId, type, entry == null ? null : ref, title, f.path("reviewArea").asText(null), assessment, severity,
+                        rationale, recommendation, json.writeValueAsString(detail),
+                        json.writeValueAsString(f.path("citations").isArray() ? f.path("citations") : json.createArrayNode()), conf)
+                .update();
+        Map<String, Object> log = new LinkedHashMap<>();
+        log.put("type", type); log.put("kbRef", String.valueOf(ref)); log.put("title", title);
+        log.put("assessment", assessment == null ? "" : assessment); log.put("severity", severity);
+        log.put("confidence", conf); log.put("kbVerified", entry != null);
+        return log;
     }
 
     private boolean escalates(RuleDefinition r, String outcome) {

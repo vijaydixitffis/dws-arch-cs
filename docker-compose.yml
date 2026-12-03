@@ -1,0 +1,51 @@
+name: arb-ai-agent
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: arb
+      POSTGRES_USER: arb
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-arb}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arb -d arb"]
+      interval: 5s
+      retries: 20
+
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/arb
+      DB_USER: arb
+      DB_PASSWORD: ${DB_PASSWORD:-arb}
+      ARB_KB_PATH: /app/kb
+      ARB_RULES_PATH: /app/governance/rules
+      ARB_UPLOAD_PATH: /data/uploads
+      ARB_JWT_SECRET: ${ARB_JWT_SECRET:-local-demo-secret-change-me-0123456789abcdef0123456789}
+      AI_PROVIDER: ${AI_PROVIDER:-auto}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.6-flash}
+    volumes:
+      - ./kb:/app/kb:ro                      # EA knowledge base (markdown)
+      - ./governance:/app/governance:ro      # governance as code (YAML rules)
+      - uploads:/data/uploads
+    ports:
+      - "8080:8080"
+
+  web:
+    build: ./frontend
+    depends_on:
+      - api
+    ports:
+      - "3000:80"
+
+volumes:
+  pgdata:
+  uploads:

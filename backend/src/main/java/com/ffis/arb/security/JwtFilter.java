@@ -26,8 +26,6 @@ public class JwtFilter extends OncePerRequestFilter {
         String token = null;
         if (header != null && header.startsWith("Bearer ")) {
             token = header.substring(7);
-        } else if (req.getParameter("access_token") != null && req.getRequestURI().endsWith(".pdf")) {
-            token = req.getParameter("access_token"); // allows plain link download of the dossier
         }
         if (token != null) {
             try {

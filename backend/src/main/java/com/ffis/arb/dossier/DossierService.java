@@ -143,23 +143,49 @@ public class DossierService {
             if (run.get("ai_summary") != null) doc.add(para(String.valueOf(run.get("ai_summary")), BODY, 6));
             if (run.get("error") != null) doc.add(para("AI errors: " + run.get("error"), SMALL, 4));
         }
-        PdfPTable ft = table(new float[]{1f, 3f, 1.4f, 1f, 0.8f, 1.1f}, "KB ref", "Finding", "Assessment", "Severity", "Conf.", "EA verdict");
-        for (var f : findings) {
-            ft.addCell(cell(String.valueOf(Objects.toString(f.get("kb_ref"), "-")), BODY));
-            StringBuilder txt = new StringBuilder(String.valueOf(f.get("title")));
-            if (f.get("rationale") != null) txt.append("\n").append(f.get("rationale"));
-            if (f.get("recommendation") != null) txt.append("\n-> ").append(f.get("recommendation"));
-            JsonNode cits = (JsonNode) f.get("citations");
-            if (cits != null) for (JsonNode c : cits) txt.append("\n[").append(c.path("file").asText()).append(" ").append(c.path("location").asText()).append("] ").append(c.path("quote").asText());
-            ft.addCell(cell(txt.toString(), SMALL));
-            PdfPCell ac = cell(String.valueOf(f.get("assessment")), BODY);
-            ac.setBackgroundColor(assessmentColor(String.valueOf(f.get("assessment"))));
-            ft.addCell(ac);
-            ft.addCell(cell(String.valueOf(f.get("severity")), BODY));
-            ft.addCell(cell(String.valueOf(f.get("confidence")), BODY));
-            ft.addCell(cell(Objects.toString(f.get("ea_verdict"), "-") + (f.get("ea_note") != null ? "\n" + f.get("ea_note") : ""), SMALL));
+        for (String type : List.of("FINDING", "ISSUE", "ACTION", "ADR")) {
+            List<Map<String, Object>> ofType = findings.stream().filter(f -> type.equals(f.get("result_type"))).toList();
+            String heading = switch (type) { case "FINDING" -> "4.%d Findings against KB principles"; case "ISSUE" -> "4.%d Issues";
+                case "ACTION" -> "4.%d Actions"; default -> "4.%d Proposed architecture decision records (ADRs)"; };
+            int n = List.of("FINDING", "ISSUE", "ACTION", "ADR").indexOf(type) + 1;
+            doc.add(para(String.format(heading, n) + " (" + ofType.size() + ")", H3, 3));
+            if (ofType.isEmpty()) { doc.add(para("None.", BODY, 4)); continue; }
+            String col3 = switch (type) { case "FINDING" -> "Assessment"; case "ACTION" -> "Owner / due"; case "ADR" -> "Status"; default -> "Impact"; };
+            PdfPTable ft = table(new float[]{1f, 3.4f, 1.4f, 1f, 0.7f, 1.1f}, "KB ref", "Title and detail", col3, "Severity", "Conf.", "EA verdict");
+            for (var f : ofType) {
+                JsonNode det = (JsonNode) f.get("detail");
+                ft.addCell(cell(String.valueOf(Objects.toString(f.get("kb_ref"), "-")), BODY));
+                StringBuilder txt = new StringBuilder(String.valueOf(f.get("title")));
+                String rLabel = type.equals("ADR") ? "Context: " : "";
+                String dLabel = switch (type) { case "ADR" -> "Decision: "; case "ACTION" -> "Done when: "; default -> "-> "; };
+                if (f.get("rationale") != null) txt.append("\n").append(rLabel).append(f.get("rationale"));
+                if (f.get("recommendation") != null) txt.append("\n").append(dLabel).append(f.get("recommendation"));
+                if (type.equals("ADR") && det != null) {
+                    if (det.path("alternatives").size() > 0) {
+                        List<String> alts = new ArrayList<>();
+                        det.path("alternatives").forEach(a -> alts.add(a.asText()));
+                        txt.append("\nAlternatives: ").append(String.join("; ", alts));
+                    }
+                    if (!det.path("consequences").asText("").isBlank()) txt.append("\nConsequences: ").append(det.path("consequences").asText());
+                }
+                JsonNode cits = (JsonNode) f.get("citations");
+                if (cits != null) for (JsonNode c : cits) txt.append("\n[").append(c.path("file").asText()).append(" ").append(c.path("location").asText()).append("] ").append(c.path("quote").asText());
+                ft.addCell(cell(txt.toString(), SMALL));
+                String c3 = switch (type) {
+                    case "FINDING" -> String.valueOf(f.get("assessment"));
+                    case "ACTION" -> det == null ? "-" : det.path("owner").asText("-") + " / " + det.path("dueInDays").asText("-") + " days (" + det.path("priority").asText("") + ")";
+                    case "ADR" -> det == null ? "PROPOSED" : det.path("status").asText("PROPOSED");
+                    default -> det == null ? "-" : det.path("impact").asText("-");
+                };
+                PdfPCell ac = cell(c3, type.equals("ISSUE") ? SMALL : BODY);
+                if (type.equals("FINDING")) ac.setBackgroundColor(assessmentColor(c3));
+                ft.addCell(ac);
+                ft.addCell(cell(String.valueOf(f.get("severity")), BODY));
+                ft.addCell(cell(String.valueOf(f.get("confidence")), BODY));
+                ft.addCell(cell(Objects.toString(f.get("ea_verdict"), "-") + (f.get("ea_note") != null ? "\n" + f.get("ea_note") : ""), SMALL));
+            }
+            doc.add(ft);
         }
-        if (findings.isEmpty()) doc.add(para("No AI findings recorded.", BODY, 4)); else doc.add(ft);
         if (run != null && run.get("patternsIdentified") instanceof JsonNode pats && pats.size() > 0) {
             doc.add(para("Patterns identified:", H3, 2));
             for (JsonNode p : pats) doc.add(para("• " + p.path("name").asText() + " (" + p.path("kbRef").asText() + "): " + p.path("fit").asText(), BODY, 1));
