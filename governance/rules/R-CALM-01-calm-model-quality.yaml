@@ -11,10 +11,10 @@ check:
   all_of:
     - each: calm.nodes
       label: id
-      require: { fact: owner, op: not_empty }
+      require: { fact: owner, op: present }       # absent in a supplied model = FAIL, not unknown
     - each: calm.connections
       label: id
-      require: { fact: protocol, op: not_empty }
+      require: { fact: protocol, op: present }
 on_fail:
   message: "CALM model gaps: {{failing}}"
   exception_allowed: true

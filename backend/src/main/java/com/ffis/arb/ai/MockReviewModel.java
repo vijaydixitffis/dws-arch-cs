@@ -42,7 +42,10 @@ public class MockReviewModel implements ReviewModel {
                     .ifPresent(h -> add(facts, "data.classification", h.group.toUpperCase(), 0.75, h.hit));
             find(t, "(?i)retention[^.\\n]{0,40}?(\\d+\\s*(years|months|days))", d.filename())
                     .ifPresent(h -> add(facts, "data.retentionPeriod", h.group, 0.75, h.hit));
-            find(t, "(?i)\\b(vault|key vault|kms|secrets? manager)\\b", d.filename()).ifPresent(h ->
+            Optional<Found> cfgSecrets = find(t, "(?i)(application\\.ya?ml|\\.properties|config(?:uration)? file|environment variables?)[^\\n]{0,120}?(password|secret|api key|token)", d.filename());
+            cfgSecrets.ifPresent(h -> add(facts, "security.secretsManagement",
+                    h.group.toLowerCase().startsWith("environment") ? "ENV_VARS" : "CONFIG_FILE", 0.8, h.hit));
+            if (cfgSecrets.isEmpty()) find(t, "(?i)\\b(vault|key vault|kms|secrets? manager)\\b", d.filename()).ifPresent(h ->
                     add(facts, "security.secretsManagement", h.group.toLowerCase().contains("kms") ? "KMS" : "VAULT", 0.75, h.hit));
             find(t, "(?i)\\b(OIDC|OpenID Connect|SAML|OAuth ?2(?:\\.0)?)\\b", d.filename())
                     .ifPresent(h -> add(facts, "security.userAuth", h.group.toUpperCase(), 0.75, h.hit));

@@ -144,13 +144,16 @@ public class RuleEngine {
         if (item != null) {
             v = item;
             for (String part : path.split("\\.")) v = v.path(part);
-            if (FactSet.isEmpty(v)) { ctx.missing.add(path); return Tri.UNKNOWN; }
+            if (FactSet.isEmpty(v)) {
+                if (op.equals("present")) { ctx.failing.add(path + " missing"); return Tri.FALSE; }
+                ctx.missing.add(path); return Tri.UNKNOWN;
+            }
         } else {
             v = ctx.leaf(path);
             if (v == null) return Tri.UNKNOWN;
         }
         boolean ok = switch (op) {
-            case "not_empty", "exists" -> true;
+            case "not_empty", "exists", "present" -> true;
             case "equals" -> norm(v).equals(norm(expected));
             case "is_true" -> v.asBoolean(false) || "yes".equalsIgnoreCase(v.asText()) || "true".equalsIgnoreCase(v.asText());
             case "in" -> contains(expected, v);

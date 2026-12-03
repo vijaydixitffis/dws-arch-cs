@@ -55,12 +55,61 @@ public final class CalmParser {
                 others.add(o);
             }
         }
+        ArrayNode integrations = deriveIntegrations(root, json);
+        if (!integrations.isEmpty()) facts.add(new Fact("integrations", integrations, Fact.CALM, 1.0, cite + ": derived from connects relationships"));
         facts.add(new Fact("calm.present", json.getNodeFactory().booleanNode(true), Fact.CALM, 1.0, cite));
         facts.add(new Fact("calm.nodes", nodes, Fact.CALM, 1.0, cite));
         facts.add(new Fact("calm.connections", connections, Fact.CALM, 1.0, cite));
         if (!others.isEmpty()) facts.add(new Fact("calm.otherRelationships", others, Fact.CALM, 1.0, cite));
         if (root.has("controls")) facts.add(new Fact("calm.controls", root.get("controls"), Fact.CALM, 1.0, cite));
         return facts;
+    }
+
+    /**
+     * Derives the integration catalogue from CALM "connects" relationships (deterministic, no AI).
+     * Database and network hops are excluded. Fields CALM does not carry (e.g. style, frequency) stay missing,
+     * so the tollgate reports INSUFFICIENT_INFO for them instead of guessing.
+     */
+    static ArrayNode deriveIntegrations(JsonNode root, ObjectMapper json) {
+        java.util.Map<String, JsonNode> nodes = new java.util.HashMap<>();
+        for (JsonNode n : root.path("nodes")) nodes.put(n.path("unique-id").asText(), n);
+        ArrayNode out = json.createArrayNode();
+        for (JsonNode r : root.path("relationships")) {
+            JsonNode c = r.path("relationship-type").path("connects");
+            if (c.isMissingNode()) continue;
+            JsonNode src = nodes.get(c.path("source").path("node").asText());
+            JsonNode dst = nodes.get(c.path("destination").path("node").asText());
+            if (src == null || dst == null) continue;
+            String dstType = dst.path("node-type").asText();
+            if (dstType.equals("database") || dstType.equals("network") || dstType.equals("ldap")) continue;
+            String dstName = (dst.path("unique-id").asText() + " " + dst.path("name").asText()).toLowerCase();
+            if (dstName.contains("keycloak") || dstName.contains("identity provider") || dstName.contains(" idp")) continue; // IdP login flows are not catalogue integrations
+            JsonNode meta = r.path("metadata");
+            ObjectNode o = json.createObjectNode();
+            o.put("name", r.path("unique-id").asText());
+            o.put("consumer", src.path("name").asText());
+            o.put("provider", dst.path("name").asText());
+            if (r.hasNonNull("protocol")) o.put("protocol", r.get("protocol").asText().toUpperCase());
+            boolean queue = dst.path("unique-id").asText().contains("queue") || src.path("unique-id").asText().contains("queue");
+            o.put("pattern", queue ? "MSG" : "API");
+            if (meta.hasNonNull("schedule")) { o.put("style", "BATCH"); o.put("frequency", meta.get("schedule").asText()); }
+            else if (queue) o.put("style", "ASYNC");
+            if (meta.hasNonNull("data_classification")) o.put("classification", meta.get("data_classification").asText().toUpperCase());
+            if (r.hasNonNull("description")) o.put("data", r.get("description").asText());
+            boolean gatewayHop = isGateway(src) || isGateway(dst);
+            o.put("viaGateway", meta.has("via_gateway") ? meta.get("via_gateway").asBoolean() : gatewayHop);
+            String so = metadataValue(src.path("metadata"), "owner"), dOwner = metadataValue(dst.path("metadata"), "owner");
+            o.put("crossDomain", so != null && dOwner != null && !so.equals(dOwner));
+            o.put("external", dOwner != null && dOwner.toLowerCase().startsWith("vendor"));
+            o.put("source", "CALM relationship " + r.path("unique-id").asText());
+            out.add(o);
+        }
+        return out;
+    }
+
+    private static boolean isGateway(JsonNode n) {
+        String s = (n.path("unique-id").asText() + " " + n.path("name").asText()).toLowerCase();
+        return s.contains("gateway") || s.contains("kong") || s.contains("apigee");
     }
 
     /** CALM metadata may be an object or an array of objects. */

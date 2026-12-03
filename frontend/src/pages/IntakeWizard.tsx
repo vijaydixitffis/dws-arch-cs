@@ -148,7 +148,8 @@ export default function IntakeWizard() {
   const setField = (section: string) => (k: string, v: any) => setForm(f => ({ ...f, [section]: { ...f[section], [k]: v } }))
   const addFiles = (list: FileList | null) => {
     if (!list) return
-    setFiles(prev => [...prev, ...Array.from(list).filter(f => !prev.some(p => p.name === f.name && p.size === f.size))])
+    const picked = Array.from(list) // copy now: the FileList is cleared when the input is reset
+    setFiles(prev => [...prev, ...picked.filter(f => !prev.some(p => p.name === f.name && p.size === f.size))])
   }
   const integrations: Form[] = form.integrations ?? []
   const setIntegration = (i: number, k: string, v: any) =>
