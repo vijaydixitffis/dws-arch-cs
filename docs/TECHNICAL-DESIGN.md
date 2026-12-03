@@ -163,7 +163,7 @@ flowchart LR
 
 ### 4.1 Representative data
 
-The PoC uses a synthetic **Customer Onboarding Web Application** (SAD in Markdown, SVG diagram, CALM JSON) with 18 deliberately planted gaps and a private answer key. Facts come from three sources, merged with precedence **FORM > CALM > AI** (higher confidence wins within a source).
+The PoC uses a synthetic **Customer Onboarding Web Application** (SAD in Markdown, SVG diagram, CALM JSON, in [samples/customer-onboarding/](../samples/customer-onboarding/)) with 18 deliberately planted gaps and an answer key kept out of the repository so it cannot leak into a review. Facts come from three sources, merged with precedence **FORM > CALM > AI** (higher confidence wins within a source).
 
 ### 4.2 Outcome logic (three-valued)
 
