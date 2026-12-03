@@ -1,0 +1,21 @@
+id: R-SEC-02
+version: 1.0.0
+title: Authentication and authorisation declared for users and services
+kb_refs: [S-04, A-STD-05, SEC-01]
+severity: BLOCKING
+mandatory: true
+rationale: Every user and service interaction must be authenticated and authorised through enterprise IAM (S-04, A-STD-05).
+inputs: [security.userAuth, security.serviceAuth, security.authorization]
+check:
+  all_of:
+    - { fact: security.userAuth, op: not_empty }
+    - { fact: security.serviceAuth, op: not_empty }
+    - { fact: security.authorization, op: not_empty }
+    - { fact: security.userAuth, op: not_in, value: [NONE, BASIC, ANONYMOUS] }
+on_fail:
+  message: "Authentication approach is not acceptable: {{failing}}"
+  exception_allowed: false
+escalation:
+  outcomes: [FAIL]
+  to: EA_LEAD
+owner: security-architecture

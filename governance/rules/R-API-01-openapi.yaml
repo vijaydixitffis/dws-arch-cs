@@ -1,0 +1,18 @@
+id: R-API-01
+version: 1.0.0
+title: Every API integration has an OpenAPI or AsyncAPI specification
+kb_refs: [API-06, A-STD-02]
+severity: MAJOR
+mandatory: false
+rationale: Contract-first APIs enable consumer onboarding, contract testing and governance (API-06).
+inputs: [integrations]
+check:
+  each: integrations
+  label: name
+  where: { fact: pattern, op: equals, value: API }
+  require: { fact: specRef, op: not_empty }
+on_fail:
+  message: "API(s) without a specification: {{failing}}"
+  exception_allowed: true
+  max_exception_days: 90
+owner: integration-architecture

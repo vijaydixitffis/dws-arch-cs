@@ -1,0 +1,24 @@
+id: R-INT-02
+version: 1.0.0
+title: Integration catalogue entries are complete
+kb_refs: [INT-03, GOV-04]
+severity: BLOCKING            # INT-03 ARB weight Critical
+mandatory: true
+rationale: Every integration needs provider, consumer, pattern, style, frequency, data and protocol recorded (INT-03; taxonomy section 4).
+inputs: [integrations]
+check:
+  each: integrations
+  label: name
+  require:
+    all_of:
+      - { fact: provider, op: not_empty }
+      - { fact: consumer, op: not_empty }
+      - { fact: pattern, op: in, value: [API, FILE, MSG, EVENT] }
+      - { fact: style, op: in, value: [SYNC, ASYNC, BATCH, REAL_TIME] }
+      - { fact: frequency, op: not_empty }
+      - { fact: data, op: not_empty }
+      - { fact: protocol, op: not_empty }
+on_fail:
+  message: "Integration catalogue incomplete or invalid: {{failing}}"
+  exception_allowed: false
+owner: integration-architecture

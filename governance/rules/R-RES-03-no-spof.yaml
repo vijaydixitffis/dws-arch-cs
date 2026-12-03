@@ -1,0 +1,17 @@
+id: R-RES-03
+version: 1.0.0
+title: No unmitigated single point of failure
+kb_refs: [I-09, G-04]
+severity: MAJOR
+mandatory: false
+rationale: Single points of failure must be eliminated or explicitly mitigated (I-09).
+inputs: [nfr.spofs]
+check:
+  any_of:
+    - { fact: nfr.spofs, op: matches, value: "(?i)^\\s*(none|n/?a|no)\\s*\\.?$" }
+    - { fact: nfr.spofMitigation, op: not_empty }
+on_fail:
+  message: "Single point(s) of failure without mitigation: {{failing}}"
+  exception_allowed: true
+  max_exception_days: 90
+owner: infrastructure-architecture

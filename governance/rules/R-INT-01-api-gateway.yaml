@@ -1,0 +1,24 @@
+id: R-INT-01
+version: 1.0.0
+title: External and cross-domain integrations are mediated by the API gateway
+kb_refs: [INT-01, A-STD-10]
+severity: BLOCKING            # INT-01 ARB weight Critical
+mandatory: true
+rationale: Peer-to-peer integrations across domains create security blind spots; the gateway enforces consistent policy (INT-01).
+inputs: [integrations]
+check:
+  each: integrations
+  label: name
+  where:
+    any_of:
+      - { fact: crossDomain, op: is_true }
+      - { fact: external, op: is_true }
+  require: { fact: viaGateway, op: is_true }
+on_fail:
+  message: "Integration(s) bypass the API gateway: {{failing}}"
+  exception_allowed: true
+  max_exception_days: 180
+escalation:
+  outcomes: [FAIL]
+  to: EA_LEAD
+owner: integration-architecture

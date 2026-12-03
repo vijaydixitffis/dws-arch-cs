@@ -1,0 +1,17 @@
+id: R-ENG-02
+version: 1.0.0
+title: SAST in the delivery pipeline and a threat model exists
+kb_refs: [S-05, A-STD-08]
+severity: MAJOR
+mandatory: false
+rationale: Security by design requires a threat model and automated static analysis (S-05).
+inputs: [devsecops.sast, devsecops.threatModel]
+check:
+  all_of:
+    - { fact: devsecops.sast, op: is_true }
+    - { fact: devsecops.threatModel, op: is_true }
+on_fail:
+  message: "Shift-left security controls missing: {{failing}}"
+  exception_allowed: true
+  max_exception_days: 90
+owner: security-architecture

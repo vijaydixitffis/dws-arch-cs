@@ -1,0 +1,16 @@
+id: R-RES-02
+version: 1.0.0
+title: RPO and RTO defined
+kb_refs: [T-STD-09, I-08]
+severity: BLOCKING
+mandatory: true
+rationale: Disaster recovery design is impossible without recovery objectives (T-STD-09).
+inputs: [nfr.rpoMinutes, nfr.rtoMinutes]
+check:
+  all_of:
+    - { fact: nfr.rpoMinutes, op: gte, value: 0 }
+    - { fact: nfr.rtoMinutes, op: gte, value: 0 }
+on_fail:
+  message: "RPO/RTO invalid: {{failing}}"
+  exception_allowed: false
+owner: infrastructure-architecture

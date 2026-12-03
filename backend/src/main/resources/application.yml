@@ -1,0 +1,35 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: arb-ai-agent
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/arb}
+    username: ${DB_USER:arb}
+    password: ${DB_PASSWORD:arb}
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 60MB
+  flyway:
+    enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+arb:
+  kb-path: ${ARB_KB_PATH:../kb}
+  rules-path: ${ARB_RULES_PATH:../governance/rules}
+  upload-path: ${ARB_UPLOAD_PATH:./data/uploads}
+  jwt-secret: ${ARB_JWT_SECRET:change-me-this-is-a-local-demo-secret-of-sufficient-length-123456}
+  jwt-ttl-minutes: 480
+  demo-password: ${ARB_DEMO_PASSWORD:password}
+  confidence-threshold: 0.7
+  ai:
+    provider: ${AI_PROVIDER:auto}         # auto | gemini | mock  (auto = gemini when GEMINI_API_KEY is set)
+    gemini-api-key: ${GEMINI_API_KEY:}
+    gemini-model: ${GEMINI_MODEL:gemini-3.6-flash}
+    gemini-base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
+    timeout-seconds: 180
+    prompt-version: review-v1.0

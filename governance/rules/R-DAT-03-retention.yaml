@@ -1,0 +1,14 @@
+id: R-DAT-03
+version: 1.0.0
+title: Data retention period defined
+kb_refs: [D-06, D-STD-05]
+severity: MAJOR
+mandatory: false
+rationale: Retention and disposal must be defined to meet regulatory and cost obligations (D-06).
+inputs: [data.retentionPeriod]
+check: { fact: data.retentionPeriod, op: not_empty }
+on_fail:
+  message: "Retention period not defined"
+  exception_allowed: true
+  max_exception_days: 90
+owner: data-architecture

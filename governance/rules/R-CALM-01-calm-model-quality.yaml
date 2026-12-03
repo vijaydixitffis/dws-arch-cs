@@ -1,0 +1,22 @@
+id: R-CALM-01
+version: 1.0.0
+title: CALM model is complete (owned nodes, protocol on every connection)
+kb_refs: [G-09, GOV-04]
+severity: MAJOR
+mandatory: false
+rationale: A machine-readable architecture (FINOS CALM 1.0) is only useful for governance when ownership and protocols are explicit.
+applies_when: { fact: calm.present, op: is_true }
+inputs: [calm.nodes]
+check:
+  all_of:
+    - each: calm.nodes
+      label: id
+      require: { fact: owner, op: not_empty }
+    - each: calm.connections
+      label: id
+      require: { fact: protocol, op: not_empty }
+on_fail:
+  message: "CALM model gaps: {{failing}}"
+  exception_allowed: true
+  max_exception_days: 90
+owner: enterprise-architecture

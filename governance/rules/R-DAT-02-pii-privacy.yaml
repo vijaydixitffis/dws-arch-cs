@@ -1,0 +1,21 @@
+id: R-DAT-02
+version: 1.0.0
+title: Personal data has residency, consent and retention defined
+kb_refs: [B-09, B-STD-03, D-STD-05]
+severity: BLOCKING
+mandatory: true
+rationale: Customer privacy and GDPR consent management (B-09, B-STD-03) require explicit residency, lawful basis and retention for PII.
+applies_when: { fact: data.containsPii, op: is_true }
+inputs: [data.containsPii]
+check:
+  all_of:
+    - { fact: data.residency, op: not_empty }
+    - { fact: data.consentMechanism, op: not_empty }
+    - { fact: data.retentionPeriod, op: not_empty }
+on_fail:
+  message: "PII controls incomplete: {{failing}}"
+  exception_allowed: false
+escalation:
+  outcomes: [FAIL, INSUFFICIENT_INFO]
+  to: EA_LEAD
+owner: data-architecture

@@ -1,0 +1,14 @@
+id: R-ENG-01
+version: 1.0.0
+title: Infrastructure provisioned as code
+kb_refs: [T-STD-03, I-07]
+severity: MINOR
+mandatory: false
+rationale: Repeatable, reviewable infrastructure (T-STD-03, I-07).
+inputs: [infra.iac]
+check: { fact: infra.iac, op: is_true }
+on_fail:
+  message: "Infrastructure is not provisioned as code"
+  exception_allowed: true
+  max_exception_days: 180
+owner: platform-engineering

@@ -1,0 +1,17 @@
+id: R-OPS-01
+version: 1.0.0
+title: Observability and health checks in place
+kb_refs: [OPS-01, OPS-02, A-STD-06, S-06]
+severity: MAJOR
+mandatory: false
+rationale: Logs, metrics, traces and health endpoints are required to operate the service (OPS-01, OPS-02).
+inputs: [devsecops.observability, devsecops.healthChecks]
+check:
+  all_of:
+    - { fact: devsecops.observability, op: not_empty }
+    - { fact: devsecops.healthChecks, op: is_true }
+on_fail:
+  message: "Observability incomplete: {{failing}}"
+  exception_allowed: true
+  max_exception_days: 90
+owner: platform-engineering

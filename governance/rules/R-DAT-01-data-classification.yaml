@@ -1,0 +1,18 @@
+id: R-DAT-01
+version: 1.0.0
+title: Data classification declared for the solution and every data flow
+kb_refs: [D-STD-03, SEC-05, D-02]
+severity: BLOCKING
+mandatory: true
+rationale: Handling controls depend on classification (D-STD-03). Unclassified data cannot be protected proportionately.
+inputs: [data.classification, integrations]
+check:
+  all_of:
+    - { fact: data.classification, op: in, value: [PUBLIC, INTERNAL, CONFIDENTIAL, RESTRICTED] }
+    - each: integrations
+      label: name
+      require: { fact: classification, op: in, value: [PUBLIC, INTERNAL, CONFIDENTIAL, RESTRICTED] }
+on_fail:
+  message: "Invalid or missing classification: {{failing}}"
+  exception_allowed: false
+owner: data-architecture

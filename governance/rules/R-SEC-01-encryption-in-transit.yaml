@@ -1,0 +1,24 @@
+id: R-SEC-01
+version: 1.0.0
+title: Encrypt all integration traffic in transit
+kb_refs: [S-03, SEC-02, FILE-05]
+severity: BLOCKING            # derived from ARB weight Critical (S-03)
+mandatory: true
+rationale: >
+  Data crossing network boundaries must be protected for confidentiality and integrity (S-03 Data Encryption).
+  Unencrypted protocols such as HTTP, FTP or plain JDBC are not permitted.
+scope:
+  tollgates: [DESIGN]
+inputs: [integrations]
+check:
+  each: integrations
+  label: name
+  require: { fact: protocol, op: in, value: [HTTPS, TLS, MTLS, SFTP, FTPS, AMQPS, KAFKA_TLS, GRPC_TLS, JDBC_TLS] }
+on_fail:
+  message: "Unencrypted protocol on integration(s): {{failing}}"
+  exception_allowed: true
+  max_exception_days: 90
+escalation:
+  outcomes: [FAIL]
+  to: EA_LEAD
+owner: security-architecture

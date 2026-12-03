@@ -1,0 +1,15 @@
+id: R-RES-01
+version: 1.0.0
+title: Customer-facing solutions target at least 99.9% availability
+kb_refs: [G-04, A-09]
+severity: BLOCKING            # G-04 ARB weight Critical
+mandatory: true
+rationale: Customer-facing services must be designed for reliability with an explicit availability target (G-04, A-09).
+inputs: [nfr.availability]
+applies_when: { fact: solution.customerFacing, op: is_true }
+check: { fact: nfr.availability, op: gte, value: 99.9 }
+on_fail:
+  message: "Availability target below 99.9%: {{failing}}"
+  exception_allowed: true
+  max_exception_days: 180
+owner: infrastructure-architecture
